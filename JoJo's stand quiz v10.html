@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JoJo Stands Quiz - Name Every Stand</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0c10;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #e0e0e0;
+        }
+
+        .selection-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+
+        .selection-box {
+            background-color: #1e1f24;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid #f5c542;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .quiz-title {
+            margin-bottom: 20px;
+        }
+
+        .quiz-title h1 {
+            color: #f5c542;
+            font-size: 1.8rem;
+            margin: 0 0 5px 0;
+        }
+
+        .quiz-title p {
+            color: #aaaaaa;
+            font-size: 0.9rem;
+            margin: 0;
+            font-style: italic;
+        }
+
+        .selection-box h2 {
+            color: #f5c542;
+            margin-top: 0;
+            font-size: 1.2rem;
+            border-top: 1px solid #3a3c4a;
+            padding-top: 15px;
+        }
+
+        .selection-category {
+            margin: 20px 0 10px 0;
+            font-size: 1.1rem;
+            color: #f5c542;
+            border-bottom: 1px solid #3a3c4a;
+            padding-bottom: 5px;
+        }
+
+        .selection-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .part-select-btn {
+            background-color: #2a2c3a;
+            border: 1px solid #5a5c6a;
+            color: #e0e0e0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .part-select-btn:hover {
+            background-color: #3a3c4a;
+            border-color: #f5c542;
+        }
+
+        .part-select-btn.selected {
+            background-color: #f5c542;
+            color: #0a0c10;
+            border-color: #f5c542;
+        }
+
+        .all-btn {
+            background-color: #3a4a3a;
+            border-color: #6a8a6a;
+        }
+
+        .all-btn.selected {
+            background-color: #f5c542;
+            color: #0a0c10;
+            border-color: #f5c542;
+        }
+
+        .all-btn:hover {
+            background-color: #4a6a4a;
+        }
+
+        .confirm-btn {
+            background-color: #f5c542;
+            color: #0a0c10;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .confirm-btn:hover {
+            background-color: #ffd966;
+        }
+
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: #0a0c10;
+            padding: 6px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        .compact-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: #1e1f24;
+            border-radius: 12px;
+            padding: 8px 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .compact-input-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .compact-input-area label {
+            font-weight: bold;
+            color: #bbbbbb;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        #standInput {
+            flex: 2;
+            min-width: 150px;
+            padding: 6px 10px;
+            font-size: 0.9rem;
+            background-color: #0f1015;
+            border: 1px solid #3a3c4a;
+            color: #f0f0f0;
+            border-radius: 6px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        #standInput:focus {
+            border-color: #f5c542;
+            box-shadow: 0 0 3px #f5c54288;
+        }
+
+        #standInput:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .compact-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        .submit-btn, .retry-btn {
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .submit-btn {
+            background-color: #5a3a2a;
+        }
+
+        .submit-btn:hover {
+            background-color: #7a4a3a;
+        }
+
+        .retry-btn {
+            background-color: #2a4a5a;
+        }
+
+        .retry-btn:hover {
+            background-color: #3a6a7a;
+        }
+
+        .compact-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+            font-size: 0.75rem;
+            color: #f5c542;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .score-item {
+            background-color: #1e1f24;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .timer-text {
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        .quiz-main-container {
+            max-width: 1400px;
+            margin: 15px auto 0 auto;
+            background-color: #1e1f24;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+        }
+
+        .main-title {
+            text-align: center;
+            color: #f5c542;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .main-title small {
+            font-size: 0.7rem;
+            color: #aaaaaa;
+        }
+
+        .parts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 20px;
+            align-items: start;
+        }
+
+        .part-section {
+            background-color: #16171d;
+            border-radius: 12px;
+            overflow: hidden;
+            break-inside: avoid;
+            height: fit-content;
+        }
+
+        .part-title {
+            background-color: #2a2c3a;
+            padding: 8px 12px;
+            color: #f5c542;
+            font-size: 1rem;
+            font-weight: bold;
+            border-left: 3px solid #f5c542;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .part-title-text {
+            flex: 1;
+        }
+
+        .part-title-count {
+            background-color: #1e1f24;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #f5c542;
+            font-family: monospace;
+        }
+
+        .part-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .part-table th, .part-table td {
+            text-align: left;
+            padding: 6px 8px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #2c2e3a;
+        }
+
+        .part-table th {
+            background-color: #1a1c23;
+            color: #aaaaaa;
+            font-weight: 600;
+        }
+
+        .stand-cell {
+            font-family: monospace;
+            font-weight: bold;
+            color: #dcdcaa;
+        }
+
+        .correct {
+            background-color: #2a5f3a;
+            color: #d0ffd0;
+        }
+
+        .correct .stand-cell {
+            color: #b8ffb8;
+            text-decoration: underline;
+        }
+
+        .wrong-answer {
+            background-color: #6b2e2e;
+            color: #ffb0b0;
+        }
+        
+        .wrong-answer .stand-cell {
+            color: #ffa0a0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #1e1f24;
+            padding: 25px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid #f5c542;
+        }
+
+        .modal-content h2 {
+            color: #f5c542;
+            margin-top: 0;
+            font-size: 1.3rem;
+        }
+
+        .modal-content p {
+            font-size: 0.9rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .modal-buttons button {
+            background-color: #f5c542;
+            color: #0a0c10;
+            border: none;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .modal-buttons button:hover {
+            background-color: #ffd966;
+        }
+    </style>
+</head>
+<body>
+<div class="selection-overlay" id="selectionOverlay">
+    <div class="selection-box">
+        <div class="quiz-title">
+            <h1>⭐ JOJO'S BIZARRE ADVENTURE ⭐</h1>
+            <p>Name Every Stand - Test Your Knowledge!</p>
+        </div>
+        
+        <h2>⚔️ Select the parts you want to include ⚔️</h2>
+        
+        <div class="selection-category">📖 Canon Parts (Parts 3-9)</div>
+        <div class="selection-options">
+            <button class="part-select-btn all-btn" id="allMainBtn">📌 All Canon Parts</button>
+        </div>
+        <div class="selection-options" id="mainPartsSelection"></div>
+        
+        <div class="selection-category">📚 Canon Spin-Offs</div>
+        <div class="selection-options">
+            <button class="part-select-btn all-btn" id="allOptionalBtn">📌 All Canon Spin-Offs</button>
+        </div>
+        <div class="selection-options" id="spinOffSelection"></div>
+        
+        <div class="selection-category">✨ Semi-Canon Works</div>
+        <div class="selection-options">
+            <button class="part-select-btn all-btn" id="allSemiCanonBtn">📌 All Semi-Canon Works</button>
+        </div>
+        <div class="selection-options" id="semiCanonSelection"></div>
+        
+        <button class="confirm-btn" id="confirmSelectionBtn">Start Quiz</button>
+    </div>
+</div>
+
+<div class="sticky-header" style="display: none;" id="quizHeader">
+    <div class="compact-container">
+        <div class="compact-input-area">
+            <label>✏️ Stand name:</label>
+            <input type="text" id="standInput" autofocus>
+            <div class="compact-buttons">
+                <button class="submit-btn" id="submitBtn">Submit</button>
+                <button class="retry-btn" id="retryBtn">Retry</button>
+            </div>
+        </div>
+        <div class="compact-score">
+            <span class="score-item">✅ <span id="scoreCount">0</span>/<span id="mainTotalCount">0</span> Canon</span>
+            <span class="score-item">🎯 Spin-Offs: <span id="optionalScoreCount">0</span>/<span id="optionalTotalCount">0</span></span>
+            <span class="score-item">✨ Semi-Canon: <span id="semiCanonScoreCount">0</span>/<span id="semiCanonTotalCount">0</span></span>
+            <span class="score-item">⏱️ <span id="timerDisplay" class="timer-text">0:00</span></span>
+        </div>
+    </div>
+</div>
+
+<div class="quiz-main-container" style="display: none;" id="quizMain">
+    <div class="main-title">
+        ⭐ JOJO'S BIZARRE ADVENTURE ⭐<br>
+        <small>Name the Stands</small>
+    </div>
+    <div id="quizContainer" class="parts-grid"></div>
+</div>
+
+<div id="endingModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalTitle"></h2>
+        <p id="modalMessage"></p>
+        <p id="modalTime"></p>
+        <div class="modal-buttons">
+            <button id="modalContinueBtn">Continue</button>
+            <button id="modalRetryBtn">Retry</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==============================================
+    // DATA: Canon Parts (3-9 only), Canon Spin-Offs, Semi-Canon Works
+    // ==============================================
+    const allMainParts = [
+        {
+            part: "Part 3: Stardust Crusaders",
+            partNumber: 3,
+            characters: [
+                { character: "Jotaro Kujo", stand: "Star Platinum" },
+                { character: "Mohammed Avdol", stand: "Magician's Red" },
+                { character: "Joseph Joestar", stand: "Hermit Purple" },
+                { character: "Noriaki Kakyoin", stand: "Hierophant Green" },
+                { character: "Jean Pierre Polnareff", stand: "Silver Chariot" },
+                { character: "Iggy", stand: "The Fool" },
+                { character: "Gray Fly", stand: "Tower of Gray" },
+                { character: "Impostor Captain Tennille", stand: "Dark Blue Moon" },
+                { character: "Forever", stand: "Strength" },
+                { character: "Devo the Cursed", stand: "Ebony Devil" },
+                { character: "Rubber Soul", stand: "Yellow Temperance" },
+                { character: "J. Geil", stand: "Hanged Man" },
+                { character: "Hol Horse", stand: "Emperor" },
+                { character: "Nena", stand: "Empress" },
+                { character: "ZZ", stand: "Wheel of Fortune" },
+                { character: "Enya the Hag", stand: "Justice" },
+                { character: "Steely Dan", stand: "Lovers" },
+                { character: "Arabia Fats", stand: "Sun" },
+                { character: "Mannish Boy", stand: "Death Thirteen" },
+                { character: "Cameo", stand: "Judgement" },
+                { character: "Midler", stand: "High Priestess" },
+                { character: "N'Doul", stand: "Geb" },
+                { character: "Oingo", stand: "Khnum" },
+                { character: "Boingo", stand: "Tohth" },
+                { character: "Caravan Serai/Chaka/Khan/Polnareff", stand: "Anubis" },
+                { character: "Mariah", stand: "Bastet" },
+                { character: "Alessi", stand: "Sethan" },
+                { character: "Daniel J. D'Arby", stand: "Osiris" },
+                { character: "Pet Shop", stand: "Horus" },
+                { character: "Telence T. D'Arby", stand: "Atum" },
+                { character: "Kenny G.", stand: "Tenore Sax" },
+                { character: "Vanilla Ice", stand: "Cream" },
+                { character: "DIO", stand: "The World" }
+            ]
+        },
+        {
+            part: "Part 4: Diamond is Unbreakable",
+            partNumber: 4,
+            characters: [
+                { character: "Josuke Higashikata", stand: "Crazy Diamond" },
+                { character: "Okuyasu Nijimura", stand: "The Hand" },
+                { character: "Koichi Hirose", stand: "Echoes" },
+                { character: "Rohan Kishibe", stand: "Heaven's Door" },
+                { character: "Anjuro 'Angelo' Katagiri", stand: "Aqua Necklace" },
+                { character: "Keicho Nijimura", stand: "Bad Company" },
+                { character: "Akira Otoishi", stand: "Red Hot Chili Pepper" },
+                { character: "Tamami Kobayashi", stand: "The Lock" },
+                { character: "Toshikazu Hazamada", stand: "Surface" },
+                { character: "Yukako Yamagishi", stand: "Love Deluxe" },
+                { character: "Tonio Trussardi", stand: "Pearl Jam" },
+                { character: "Shizuka Joestar", stand: "Achtung Baby" },
+                { character: "Bug-Eaten/Unnamed Rat", stand: "Ratt" },
+                { character: "Shigekiyo 'Shigechi' Yangu", stand: "Harvest" },
+                { character: "Aya Tsuji", stand: "Cinderella" },
+                { character: "Yoshihiro Kira", stand: "Atom Heart Father" },
+                { character: "Ken Oyanagi", stand: "Boy II Man" },
+                { character: "Mikitaka Hazekura", stand: "Earth Wind and Fire" },
+                { character: "Yuya Fungami", stand: "Highway Star" },
+                { character: "Tama", stand: "Stray Cat" },
+                { character: "Toyohiro Kanedaichi", stand: "Super Fly" },
+                { character: "Terunosuke Miyamoto", stand: "Enigma" },
+                { character: "Masazo Kinoto/Rohan Kishibe", stand: "Cheap Trick" },
+                { character: "Yoshikage Kira", stand: "Killer Queen" }
+            ]
+        },
+        {
+            part: "Part 5: Golden Wind",
+            partNumber: 5,
+            characters: [
+                { character: "Giorno Giovanna", stand: "Gold Experience" },
+                { character: "Giorno Giovanna", stand: "Gold Experience Requiem" },
+                { character: "Bruno Bucciarati", stand: "Sticky Fingers" },
+                { character: "Leone Abbacchio", stand: "Moody Blues" },
+                { character: "Guido Mista", stand: "Sex Pistols" },
+                { character: "Narancia Ghirga", stand: "Aerosmith" },
+                { character: "Pannacotta Fugo", stand: "Purple Haze" },
+                { character: "Trish Una", stand: "Spice Girl" },
+                { character: "Jean Pierre Polnareff", stand: "Silver Chariot Requiem" },
+                { character: "Polpo", stand: "Black Sabbath" },
+                { character: "Mario Zucchero", stand: "Soft Machine" },
+                { character: "Sale", stand: "Kraft Work" },
+                { character: "Formaggio", stand: "Little Feet" },
+                { character: "Illuso", stand: "Man in the Mirror" },
+                { character: "Coco Jumbo", stand: "Mr. President" },
+                { character: "Pesci", stand: "Beach Boy" },
+                { character: "Prosciutto", stand: "The Grateful Dead" },
+                { character: "Melone", stand: "Baby Face" },
+                { character: "Ghiaccio", stand: "White Album" },
+                { character: "Squalo", stand: "Clash" },
+                { character: "Tiziano", stand: "Talking Head" },
+                { character: "Carne", stand: "Notorious B.I.G." },
+                { character: "Risotto Nero", stand: "Metallica" },
+                { character: "Cioccolata", stand: "Green Day" },
+                { character: "Secco", stand: "Oasis" },
+                { character: "Scolippi", stand: "Rolling Stones" },
+                { character: "Diavolo", stand: "King Crimson" },
+                { character: "Vinegar Doppio", stand: "Epitaph" }
+            ]
+        },
+        {
+            part: "Part 6: Stone Ocean",
+            partNumber: 6,
+            characters: [
+                { character: "Jolyne Cujoh", stand: "Stone Free" },
+                { character: "Ermes Costello", stand: "Kiss" },
+                { character: "Emporio Alniño", stand: "Burning Down the House" },
+                { character: "Foo Fighters", stand: "Foo Fighters" },
+                { character: "Weather Report", stand: "Weather Report" },
+                { character: "Narciso Anasui", stand: "Diver Down" },
+                { character: "Gwess", stand: "Goo Goo Dolls" },
+                { character: "Johngalli A", stand: "Manhattan Transfer" },
+                { character: "Thunder McQueen", stand: "Highway to Hell" },
+                { character: "Miraschon", stand: "Marilyn Manson" },
+                { character: "Lang Rangler", stand: "Jumpin' Jack Flash" },
+                { character: "Sports Maxx", stand: "Limp Bizkit" },
+                { character: "Guccio", stand: "Survivor" },
+                { character: "Viviano Westwood", stand: "Planet Waves" },
+                { character: "Kenzo", stand: "Dragon's Dream" },
+                { character: "D an G", stand: "Yo-Yo Ma" },
+                { character: "Green Baby", stand: "Green Green Grass of Home" },
+                { character: "Miuccia Miuller", stand: "Jail House Lock" },
+                { character: "Ungalo", stand: "Bohemian Rhapsody" },
+                { character: "Rikiel", stand: "Sky High" },
+                { character: "Donatello Versus", stand: "Under World" },
+                { character: "Enrico Pucci", stand: "Whitesnake" },
+                { character: "Enrico Pucci", stand: "C-Moon" },
+                { character: "Enrico Pucci", stand: "Made in Heaven" }
+            ]
+        },
+        {
+            part: "Part 7: Steel Ball Run",
+            partNumber: 7,
+            characters: [
+                { character: "Johnny Joestar", stand: "Tusk" },
+                { character: "Gyro Zeppeli", stand: "Ball Breaker" },
+                { character: "Mountain Tim", stand: "Oh! Lonesome Me" },
+                { character: "Diego Brando/Dr Ferdinand", stand: "Scary Monsters" },
+                { character: "Hot Pants", stand: "Cream Starter" },
+                { character: "Lucy Steel", stand: "Ticket to Ride" },
+                { character: "Sandman", stand: "In a Silent Way" },
+                { character: "Pocoloco", stand: "Hey Ya!" },
+                { character: "Boom Boom Family", stand: "Tomb of the Boom" },
+                { character: "Oyecomova", stand: "Boku no Rhythm wo Kiitekure" },
+                { character: "Pork Pie Hat Kid", stand: "Wired" },
+                { character: "Ringo Roadagain", stand: "Mandom" },
+                { character: "Blackmore", stand: "Catch the Rainbow" },
+                { character: "Great Tree", stand: "Sugar Mountain" },
+                { character: "Eleven Men", stand: "Tattoo You!" },
+                { character: "Mike O", stand: "Tubular Bells" },
+                { character: "Magent Magent", stand: "20th Century Boy" },
+                { character: "Axl RO", stand: "Civil War" },
+                { character: "D-I-S-C-O", stand: "Chocolate Disco" },
+                { character: "Diego Brando (Alternate)", stand: "The World" },
+                { character: "Funny Valentine", stand: "Dirty Deeds Done Dirt Cheap" }
+            ]
+        },
+        {
+            part: "Part 8: JoJolion",
+            partNumber: 8,
+            characters: [
+                { character: "Josuke Higashikata", stand: "Soft and Wet" },
+                { character: "Yasuho Hirose", stand: "Paisley Park" },
+                { character: "Joshu Higashikata", stand: "Nut King Call" },
+                { character: "Tsurugi Higashikata", stand: "Paper Moon King" },
+                { character: "Norisuke Higashikata", stand: "King Nothing" },
+                { character: "Daiya Higashikata", stand: "California King Bed" },
+                { character: "Jobin Higashikata", stand: "Speed King" },
+                { character: "Hato Higashikata", stand: "Walking Heart" },
+                { character: "Mitsuba Higashikata", stand: "Awaking III Leaves" },
+                { character: "Kaato Higashikata", stand: "Space Trucking" },
+                { character: "Kyo Nijimura", stand: "Born This Way" },
+                { character: "Yoshikage Kira", stand: "Killer Queen" },
+                { character: "Ojiro Sasame", stand: "Fun Fun Fun" },
+                { character: "Shakedown Road", stand: "Les Feuilles" },
+                { character: "Yotsuyu Yagiyama", stand: "I Am a Rock" },
+                { character: "Aisho Dainenjiyama", stand: "Doobie Wah!" },
+                { character: "Karera Sakunami", stand: "Love Love Deluxe" },
+                { character: "Elder A. Phex Brother", stand: "Schott Key No 1" },
+                { character: "Young A. Phex Brother", stand: "Schott Key No 2" },
+                { character: "Tamaki Damo", stand: "Vitamin C" },
+                { character: "Milagro Man", stand: "Milagro Man" },
+                { character: "Dolomite", stand: "Blue Hawaii" },
+                { character: "Rai Mamezuku", stand: "Doggy Style" },
+                { character: "Urban Guerilla", stand: "Brain Storm" },
+                { character: "Poor Tom", stand: "Ozon Baby" },
+                { character: "Wu Tomoki", stand: "Doctor Wu" },
+                { character: "Tooru", stand: "Wonder of U" }
+            ]
+        },
+        {
+            part: "Part 9: The JOJOLands",
+            partNumber: 9,
+            characters: [
+                { character: "Jodio Joestar", stand: "November Rain" },
+                { character: "Dragona Joestar", stand: "Smooth Operators" },
+                { character: "Paco Lovelantes", stand: "The Hustle" },
+                { character: "Usagi Aloha'oe", stand: "THE MATTEKUDASAI" },
+                { character: "Charming Man", stand: "Bigmouth Strikes Again" },
+                { character: "Rohan Kishibe", stand: "Heaven's Door" },
+                { character: "Wild Cat Size", stand: "Cat Size" },
+                { character: "Lulu", stand: "Bags Groove" },
+                { character: "Bobby Jean", stand: "Glory Days" },
+                { character: "Laem Chabang", stand: "Lyin Eyes" },
+                { character: "Ningbo", stand: "200 Balloons" },
+                { character: "Key West", stand: "West End Girl" },
+                { character: "Hacca Howler", stand: "Eclipse Eight" }
+            ]
+        }
+    ];
+
+    const canonSpinOffs = [
+        {
+            part: "Thus Spoke Kishibe Rohan",
+            id: "tskr",
+            characters: [
+                { character: "Rohan Kishibe", stand: "Heaven's Door" },
+                { character: "Yoma Hashimoto", stand: "The Run" },
+                { character: "Mutsu-kabe", stand: "Mutsu-kabe Hill" }
+            ]
+        },
+        {
+            part: "Dead Man's Questions",
+            id: "dmq",
+            characters: [
+                { character: "Yoshikage Kira", stand: "Killer Queen" }
+            ]
+        }
+    ];
+
+    const semiCanonWorks = [
+        {
+            part: "Kishibe Rohan Goes to Gucci",
+            id: "gucci",
+            characters: [
+                { character: "Rohan Kishibe", stand: "Heaven's Door" },
+                { character: "Luxury Brand Spirit", stand: "Gucci Bag" }
+            ]
+        },
+        {
+            part: "Purple Haze Feedback",
+            id: "phf",
+            characters: [
+                { character: "Pannacotta Fugo", stand: "Purple Haze Distortion" },
+                { character: "Vittorio Cataldi", stand: "Dolly Dagger" },
+                { character: "Massimo Volpe", stand: "Manic Depression" },
+                { character: "Sheila E", stand: "Voodoo Child" },
+                { character: "Vladimir Kocaqi", stand: "Rainy Day Dream Away" },
+                { character: "Angelica Attanasio", stand: "Night Bird Flying" },
+                { character: "Cannolo Murolo", stand: "All Along the Watchtower" }
+            ]
+        },
+        {
+            part: "Golden Heart, Golden Ring",
+            id: "ghgr",
+            characters: [
+                { character: "Giorno Giovanna", stand: "Gold Experience" },
+                { character: "Bruno Bucciarati", stand: "Sticky Fingers" },
+                { character: "Leone Abbacchio", stand: "Moody Blues" },
+                { character: "Guido Mista", stand: "Sex Pistols" },
+                { character: "Narancia Ghirga", stand: "Aerosmith" },
+                { character: "Pannacotta Fugo", stand: "Purple Haze" },
+                { character: "Coniglio", stand: "The Cure" },
+                { character: "Sogliola Lopez", stand: "Joy Division" },
+                { character: "Rigatoni", stand: "Public Image Limited" }
+            ]
+        },
+        {
+            part: "Crazy Diamond's Demonic Heartbreak",
+            id: "cddh",
+            characters: [
+                { character: "Ryoko Kakyoin", stand: "Red Hot Chili Pepper (controlled)" },
+                { character: "Josuke Higashikata", stand: "Crazy Diamond" },
+                { character: "Hol Horse", stand: "Emperor" },
+                { character: "Jotaro Kujo", stand: "Star Platinum" },
+                { character: "Pet Shop", stand: "Horus" }
+            ]
+        },
+        {
+            part: "Jolyne, Fly High with GUCCI",
+            id: "jolyne",
+            characters: [
+                { character: "Jolyne Cujoh", stand: "Stone Free" },
+                { character: "Gucci Ghost", stand: "Gucci Bag" }
+            ]
+        },
+        {
+            part: "JORGE JOESTAR",
+            id: "jorge",
+            characters: [
+                { character: "Jorge Joestar 16", stand: "Mandom" },
+                { character: "George Joestar II (novel)", stand: "The Passion" },
+                { character: "Kars", stand: "The World 36" }
+            ]
+        },
+        {
+            part: "Over Heaven",
+            id: "overheaven",
+            characters: [
+                { character: "DIO", stand: "The World Over Heaven" }
+            ]
+        }
+    ];
+
+    let canonItems = [];
+    let spinOffItems = [];
+    let semiCanonItems = [];
+    let canonGuessed = [];
+    let spinOffGuessed = [];
+    let semiCanonGuessed = [];
+    
+    let timerStartTime = null;
+    let timerInterval = null;
+    let timerRunning = false;
+    let quizSubmitted = false;
+    let selectedCanonParts = [];
+    let selectedSpinOffs = [];
+    let selectedSemiCanon = [];
+
+    function normalizeForMatching(str) {
+        return str
+            .trim()
+            .toLowerCase()
+            .replace(/[^\w\s]/g, '')
+            .replace(/\s+/g, '')
+            .trim();
+    }
+
+    function getAlternativeForms(stand) {
+        const normalized = normalizeForMatching(stand);
+        const alternatives = [normalized];
+        
+        if (normalized === "deaththirteen") {
+            alternatives.push("death13", "thirteen");
+        }
+        
+        if (normalized === "softandwet") {
+            alternatives.push("soft&wet");
+        }
+        if (normalized === "soft&wet") {
+            alternatives.push("softandwet");
+        }
+        
+        if (normalized === "heyya") {
+            alternatives.push("heyya!");
+        }
+        if (normalized === "heyya!") {
+            alternatives.push("heyya");
+        }
+        
+        if (normalized === "silverchariotrequiem") {
+            alternatives.push("chariotrequiem");
+        }
+        if (normalized === "chariotrequiem") {
+            alternatives.push("silverchariotrequiem");
+        }
+        
+        if (normalized === "d4c") {
+            alternatives.push("dirtydeedsdonedirtcheap");
+        }
+        if (normalized === "dirtydeedsdonedirtcheap") {
+            alternatives.push("d4c");
+        }
+        
+        if (normalized === "ozonbaby") {
+            alternatives.push("ozonebaby");
+        }
+        if (normalized === "ozonebaby") {
+            alternatives.push("ozonbaby");
+        }
+        
+        if (normalized === "doctorwu") {
+            alternatives.push("doctorwoo");
+        }
+        if (normalized === "doctorwoo") {
+            alternatives.push("doctorwu");
+        }
+        
+        if (normalized === "set") {
+            alternatives.push("sethan");
+        }
+        if (normalized === "sethan") {
+            alternatives.push("set");
+        }
+        
+        return alternatives;
+    }
+
+    function isMatch(input, correctStand) {
+        const normalizedInput = normalizeForMatching(input);
+        if (normalizedInput === "") return false;
+        
+        const correctAlternatives = getAlternativeForms(correctStand);
+        
+        for (let alt of correctAlternatives) {
+            if (normalizedInput === alt) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
+
+    function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay() {
+        if (timerStartTime && timerRunning && !quizSubmitted) {
+            const elapsed = Math.floor((Date.now() - timerStartTime) / 1000);
+            document.getElementById('timerDisplay').textContent = formatTime(elapsed);
+        }
+    }
+
+    function startTimer() {
+        if (!timerRunning && !quizSubmitted) {
+            timerStartTime = Date.now();
+            timerRunning = true;
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimerDisplay, 1000);
+        }
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        timerRunning = false;
+    }
+
+    function getElapsedSeconds() {
+        if (!timerStartTime) return 0;
+        return Math.floor((Date.now() - timerStartTime) / 1000);
+    }
+
+    function checkAutoWin() {
+        if (quizSubmitted) return;
+        
+        const totalItems = canonItems.length + spinOffItems.length + semiCanonItems.length;
+        const guessedItems = canonGuessed.filter(g => g).length + spinOffGuessed.filter(g => g).length + semiCanonGuessed.filter(g => g).length;
+        
+        if (totalItems > 0 && guessedItems === totalItems) {
+            revealAnswers();
+        }
+    }
+
+    function getPartProgress(partName, itemsList, guessedList) {
+        let total = 0;
+        let correct = 0;
+        for (let i = 0; i < itemsList.length; i++) {
+            if (itemsList[i].part === partName) {
+                total++;
+                if (guessedList[i]) correct++;
+            }
+        }
+        return { correct, total };
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quizContainer');
+        container.innerHTML = '';
+        
+        let canonCorrect = canonGuessed.filter(g => g).length;
+        let spinOffCorrect = spinOffGuessed.filter(g => g).length;
+        let semiCanonCorrect = semiCanonGuessed.filter(g => g).length;
+        
+        document.getElementById('scoreCount').innerText = canonCorrect;
+        document.getElementById('mainTotalCount').innerText = canonItems.length;
+        document.getElementById('optionalScoreCount').innerText = spinOffCorrect;
+        document.getElementById('optionalTotalCount').innerText = spinOffItems.length;
+        document.getElementById('semiCanonScoreCount').innerText = semiCanonCorrect;
+        document.getElementById('semiCanonTotalCount').innerText = semiCanonItems.length;
+
+        const groupedCanon = new Map();
+        canonItems.forEach((item, idx) => {
+            if (!groupedCanon.has(item.part)) groupedCanon.set(item.part, []);
+            groupedCanon.get(item.part).push({ item, idx });
+        });
+
+        for (const [partName, items] of groupedCanon) {
+            const partDiv = document.createElement('div');
+            partDiv.className = 'part-section';
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'part-title';
+            
+            const progress = getPartProgress(partName, canonItems, canonGuessed);
+            
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'part-title-text';
+            titleSpan.textContent = partName;
+            
+            const countSpan = document.createElement('span');
+            countSpan.className = 'part-title-count';
+            countSpan.textContent = `${progress.correct}/${progress.total}`;
+            
+            titleDiv.appendChild(titleSpan);
+            titleDiv.appendChild(countSpan);
+            partDiv.appendChild(titleDiv);
+            
+            const table = document.createElement('table');
+            table.className = 'part-table';
+            const thead = document.createElement('thead');
+            thead.innerHTML = '<tr><th>Character</th><th>Stand</th></tr>';
+            table.appendChild(thead);
+            const tbody = document.createElement('tbody');
+            table.appendChild(tbody);
+            partDiv.appendChild(table);
+            
+            items.forEach(({ item, idx }) => {
+                const row = tbody.insertRow();
+                if (canonGuessed[idx]) row.classList.add('correct');
+                const cellChar = row.insertCell(0);
+                cellChar.textContent = item.character;
+                const cellStand = row.insertCell(1);
+                cellStand.classList.add('stand-cell');
+                cellStand.textContent = canonGuessed[idx] ? item.stand : '?????';
+            });
+            container.appendChild(partDiv);
+        }
+
+        const groupedSpinOff = new Map();
+        spinOffItems.forEach((item, idx) => {
+            if (!groupedSpinOff.has(item.part)) groupedSpinOff.set(item.part, []);
+            groupedSpinOff.get(item.part).push({ item, idx });
+        });
+
+        for (const [partName, items] of groupedSpinOff) {
+            const partDiv = document.createElement('div');
+            partDiv.className = 'part-section';
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'part-title';
+            titleDiv.style.borderLeftColor = '#888888';
+            
+            const progress = getPartProgress(partName, spinOffItems, spinOffGuessed);
+            
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'part-title-text';
+            titleSpan.textContent = partName + " (Canon Spin-Off)";
+            
+            const countSpan = document.createElement('span');
+            countSpan.className = 'part-title-count';
+            countSpan.textContent = `${progress.correct}/${progress.total}`;
+            
+            titleDiv.appendChild(titleSpan);
+            titleDiv.appendChild(countSpan);
+            partDiv.appendChild(titleDiv);
+            
+            const table = document.createElement('table');
+            table.className = 'part-table';
+            const thead = document.createElement('thead');
+            thead.innerHTML = '<tr><th>Character</th><th>Stand</th></tr>';
+            table.appendChild(thead);
+            const tbody = document.createElement('tbody');
+            table.appendChild(tbody);
+            partDiv.appendChild(table);
+            
+            items.forEach(({ item, idx }) => {
+                const row = tbody.insertRow();
+                if (spinOffGuessed[idx]) row.classList.add('correct');
+                const cellChar = row.insertCell(0);
+                cellChar.textContent = item.character;
+                const cellStand = row.insertCell(1);
+                cellStand.classList.add('stand-cell');
+                cellStand.textContent = spinOffGuessed[idx] ? item.stand : '?????';
+            });
+            container.appendChild(partDiv);
+        }
+
+        const groupedSemiCanon = new Map();
+        semiCanonItems.forEach((item, idx) => {
+            if (!groupedSemiCanon.has(item.part)) groupedSemiCanon.set(item.part, []);
+            groupedSemiCanon.get(item.part).push({ item, idx });
+        });
+
+        for (const [partName, items] of groupedSemiCanon) {
+            const partDiv = document.createElement('div');
+            partDiv.className = 'part-section';
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'part-title';
+            titleDiv.style.borderLeftColor = '#aa8866';
+            
+            const progress = getPartProgress(partName, semiCanonItems, semiCanonGuessed);
+            
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'part-title-text';
+            titleSpan.textContent = partName + " (Semi-Canon)";
+            
+            const countSpan = document.createElement('span');
+            countSpan.className = 'part-title-count';
+            countSpan.textContent = `${progress.correct}/${progress.total}`;
+            
+            titleDiv.appendChild(titleSpan);
+            titleDiv.appendChild(countSpan);
+            partDiv.appendChild(titleDiv);
+            
+            const table = document.createElement('table');
+            table.className = 'part-table';
+            const thead = document.createElement('thead');
+            thead.innerHTML = '<tr><th>Character</th><th>Stand</th></tr>';
+            table.appendChild(thead);
+            const tbody = document.createElement('tbody');
+            table.appendChild(tbody);
+            partDiv.appendChild(table);
+            
+            items.forEach(({ item, idx }) => {
+                const row = tbody.insertRow();
+                if (semiCanonGuessed[idx]) row.classList.add('correct');
+                const cellChar = row.insertCell(0);
+                cellChar.textContent = item.character;
+                const cellStand = row.insertCell(1);
+                cellStand.classList.add('stand-cell');
+                cellStand.textContent = semiCanonGuessed[idx] ? item.stand : '?????';
+            });
+            container.appendChild(partDiv);
+        }
+        
+        checkAutoWin();
+    }
+
+    function tryAutoFill(typedStand) {
+        if (quizSubmitted) return false;
+        
+        const trimmedInput = typedStand.trim();
+        if (trimmedInput === "") return false;
+        
+        let anyMatch = false;
+        
+        for (let i = 0; i < canonItems.length; i++) {
+            if (canonGuessed[i]) continue;
+            if (isMatch(trimmedInput, canonItems[i].stand)) {
+                canonGuessed[i] = true;
+                anyMatch = true;
+                if (!timerRunning && !quizSubmitted) startTimer();
+            }
+        }
+        
+        for (let i = 0; i < spinOffItems.length; i++) {
+            if (spinOffGuessed[i]) continue;
+            if (isMatch(trimmedInput, spinOffItems[i].stand)) {
+                spinOffGuessed[i] = true;
+                anyMatch = true;
+                if (!timerRunning && !quizSubmitted) startTimer();
+            }
+        }
+        
+        for (let i = 0; i < semiCanonItems.length; i++) {
+            if (semiCanonGuessed[i]) continue;
+            if (isMatch(trimmedInput, semiCanonItems[i].stand)) {
+                semiCanonGuessed[i] = true;
+                anyMatch = true;
+                if (!timerRunning && !quizSubmitted) startTimer();
+            }
+        }
+        
+        if (anyMatch) {
+            renderQuiz();
+            document.getElementById('standInput').value = '';
+        }
+        return anyMatch;
+    }
+
+    function generateVictoryMessage() {
+        const canonCorrect = canonGuessed.filter(g => g).length;
+        const totalCanon = canonItems.length;
+        const spinOffCorrect = spinOffGuessed.filter(g => g).length;
+        const totalSpinOff = spinOffItems.length;
+        const semiCanonCorrect = semiCanonGuessed.filter(g => g).length;
+        const totalSemiCanon = semiCanonItems.length;
+        
+        const totalSelectedStands = totalCanon + totalSpinOff + totalSemiCanon;
+        const totalCorrect = canonCorrect + spinOffCorrect + semiCanonCorrect;
+        const allCorrect = totalCorrect === totalSelectedStands;
+        
+        let messages = [];
+        let title = "";
+        
+        if (allCorrect && totalSelectedStands > 0) {
+            if (totalSelectedStands >= 100) {
+                title = "👑 ABSOLUTE MASTER! 👑";
+                messages.push(`You mastered ${totalSelectedStands} Stands! Your JoJo knowledge is truly legendary!`);
+            } else if (totalSelectedStands >= 50) {
+                title = "🌟 IMPRESSIVE SCHOLAR! 🌟";
+                messages.push(`Perfect score on ${totalSelectedStands} Stands! You really know your JoJo!`);
+            } else if (totalSelectedStands >= 20) {
+                title = "🎉 GREAT JOB! 🎉";
+                messages.push(`You got all ${totalSelectedStands} Stands correct! Well done!`);
+                messages.push(`Now try selecting more parts to test your knowledge further!`);
+            } else if (totalSelectedStands >= 10) {
+                title = "📚 NICE WORK! 📚";
+                messages.push(`Perfect score on your selection of ${totalSelectedStands} Stands!`);
+                messages.push(`Why not try adding more parts or spin-offs to challenge yourself?`);
+            } else {
+                title = "✅ COMPLETE! ✅";
+                messages.push(`You got all ${totalSelectedStands} selected Stands correct!`);
+                messages.push(`That's a good start! Try selecting more parts to become a true JoJo master!`);
+            }
+        } else if (canonCorrect === totalCanon && totalCanon > 0 && totalSelectedStands >= 50) {
+            title = "📚 Impressive Canon Knowledge! 📚";
+            messages.push("You got every canon stand correct for your selected parts!");
+        } else if (canonCorrect === totalCanon && totalCanon > 0 && totalSelectedStands < 50 && totalSelectedStands > 0) {
+            title = "🎯 NICE SELECTION! 🎯";
+            messages.push(`You mastered all ${totalCanon} canon Stands you selected!`);
+            messages.push(`Want a bigger challenge? Add more parts to test yourself further!`);
+        } else {
+            if (canonCorrect > 0 && totalCanon > 0) {
+                messages.push(`📖 Canon Parts: ${canonCorrect}/${totalCanon} correct`);
+            }
+            if (spinOffCorrect > 0 && totalSpinOff > 0) {
+                messages.push(`📚 Canon Spin-Offs: ${spinOffCorrect}/${totalSpinOff} correct`);
+            }
+            if (semiCanonCorrect > 0 && totalSemiCanon > 0) {
+                messages.push(`✨ Semi-Canon: ${semiCanonCorrect}/${totalSemiCanon} correct`);
+            }
+        }
+        
+        if (messages.length === 0 && totalCorrect > 0) {
+            title = "📚 Good Progress! 📚";
+            messages.push(`You got ${totalCorrect} out of ${totalSelectedStands} total stands correct.`);
+            messages.push(`Keep studying and try again!`);
+        } else if (messages.length === 0) {
+            title = "💪 Keep Going! 💪";
+            messages.push(`Every journey starts somewhere. Watch/read more JoJo and try again!`);
+        }
+        
+        if (title === "") {
+            title = "📊 Quiz Complete! 📊";
+        }
+        
+        return { title, message: messages.join("<br>") };
+    }
+
+    function revealAnswers() {
+        if (quizSubmitted) return;
+        
+        const container = document.getElementById('quizContainer');
+        container.innerHTML = '';
+        
+        const allItems = [
+            ...canonItems.map((item, idx) => ({ ...item, idx, type: 'canon', guessed: canonGuessed[idx] })),
+            ...spinOffItems.map((item, idx) => ({ ...item, idx, type: 'spinOff', guessed: spinOffGuessed[idx] })),
+            ...semiCanonItems.map((item, idx) => ({ ...item, idx, type: 'semiCanon', guessed: semiCanonGuessed[idx] }))
+        ];
+        
+        const grouped = new Map();
+        allItems.forEach(item => {
+            if (!grouped.has(item.part)) grouped.set(item.part, []);
+            grouped.get(item.part).push(item);
+        });
+        
+        for (const [partName, items] of grouped) {
+            const partDiv = document.createElement('div');
+            partDiv.className = 'part-section';
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'part-title';
+            if (items[0].type === 'spinOff') titleDiv.style.borderLeftColor = '#888888';
+            if (items[0].type === 'semiCanon') titleDiv.style.borderLeftColor = '#aa8866';
+            let suffix = "";
+            if (items[0].type === 'spinOff') suffix = " (Canon Spin-Off)";
+            if (items[0].type === 'semiCanon') suffix = " (Semi-Canon)";
+            
+            const progress = (() => {
+                let correct = 0;
+                let total = 0;
+                for (const item of items) {
+                    total++;
+                    if (item.guessed) correct++;
+                }
+                return { correct, total };
+            })();
+            
+            const titleSpan = document.createElement('span');
+            titleSpan.className = 'part-title-text';
+            titleSpan.textContent = partName + suffix;
+            
+            const countSpan = document.createElement('span');
+            countSpan.className = 'part-title-count';
+            countSpan.textContent = `${progress.correct}/${progress.total}`;
+            
+            titleDiv.appendChild(titleSpan);
+            titleDiv.appendChild(countSpan);
+            partDiv.appendChild(titleDiv);
+            
+            const table = document.createElement('table');
+            table.className = 'part-table';
+            const thead = document.createElement('thead');
+            thead.innerHTML = '<tr><th>Character</th><th>Stand</th></tr>';
+            table.appendChild(thead);
+            const tbody = document.createElement('tbody');
+            table.appendChild(tbody);
+            partDiv.appendChild(table);
+            
+            items.forEach(item => {
+                const row = tbody.insertRow();
+                if (item.guessed) {
+                    row.classList.add('correct');
+                } else {
+                    row.classList.add('wrong-answer');
+                }
+                const cellChar = row.insertCell(0);
+                cellChar.textContent = item.character;
+                const cellStand = row.insertCell(1);
+                cellStand.classList.add('stand-cell');
+                cellStand.textContent = item.stand;
+            });
+            container.appendChild(partDiv);
+        }
+        
+        const elapsed = getElapsedSeconds();
+        const victoryData = generateVictoryMessage();
+        
+        document.getElementById('modalTitle').textContent = victoryData.title;
+        document.getElementById('modalMessage').innerHTML = victoryData.message + `<br><br>📖 Canon: ${canonGuessed.filter(g => g).length}/${canonItems.length}<br>📚 Spin-Offs: ${spinOffGuessed.filter(g => g).length}/${spinOffItems.length}<br>✨ Semi-Canon: ${semiCanonGuessed.filter(g => g).length}/${semiCanonItems.length}`;
+        document.getElementById('modalTime').innerHTML = `⏱️ Time taken: ${formatTime(elapsed)}`;
+        document.getElementById('endingModal').style.display = 'flex';
+        
+        stopTimer();
+        quizSubmitted = true;
+        document.getElementById('standInput').disabled = true;
+    }
+    
+    function resetQuiz() {
+        canonGuessed.fill(false);
+        spinOffGuessed.fill(false);
+        semiCanonGuessed.fill(false);
+        
+        stopTimer();
+        timerStartTime = null;
+        timerRunning = false;
+        quizSubmitted = false;
+        document.getElementById('timerDisplay').textContent = "0:00";
+        
+        document.getElementById('standInput').value = '';
+        document.getElementById('standInput').disabled = false;
+        
+        renderQuiz();
+        document.getElementById('endingModal').style.display = 'none';
+        
+        setTimeout(() => document.getElementById('standInput').focus(), 100);
+    }
+    
+    function onInputChange() {
+        if (quizSubmitted) return;
+        tryAutoFill(document.getElementById('standInput').value);
+    }
+    
+    function onSubmit() {
+        if (quizSubmitted) return;
+        revealAnswers();
+    }
+    
+    function onContinue() {
+        document.getElementById('endingModal').style.display = 'none';
+    }
+    
+    function toggleCanonPart(partNumber) {
+        const index = selectedCanonParts.indexOf(partNumber);
+        if (index === -1) {
+            selectedCanonParts.push(partNumber);
+        } else {
+            selectedCanonParts.splice(index, 1);
+        }
+        updateSelectionUI();
+    }
+    
+    function toggleSpinOff(spinOffId) {
+        const index = selectedSpinOffs.indexOf(spinOffId);
+        if (index === -1) {
+            selectedSpinOffs.push(spinOffId);
+        } else {
+            selectedSpinOffs.splice(index, 1);
+        }
+        updateSelectionUI();
+    }
+    
+    function toggleSemiCanon(semiCanonId) {
+        const index = selectedSemiCanon.indexOf(semiCanonId);
+        if (index === -1) {
+            selectedSemiCanon.push(semiCanonId);
+        } else {
+            selectedSemiCanon.splice(index, 1);
+        }
+        updateSelectionUI();
+    }
+    
+    function selectAllCanonParts() {
+        if (selectedCanonParts.length === 7) {
+            selectedCanonParts = [];
+        } else {
+            selectedCanonParts = [3, 4, 5, 6, 7, 8, 9];
+        }
+        updateSelectionUI();
+    }
+    
+    function selectAllSpinOffs() {
+        if (selectedSpinOffs.length === canonSpinOffs.length) {
+            selectedSpinOffs = [];
+        } else {
+            selectedSpinOffs = canonSpinOffs.map(s => s.id);
+        }
+        updateSelectionUI();
+    }
+    
+    function selectAllSemiCanon() {
+        if (selectedSemiCanon.length === semiCanonWorks.length) {
+            selectedSemiCanon = [];
+        } else {
+            selectedSemiCanon = semiCanonWorks.map(s => s.id);
+        }
+        updateSelectionUI();
+    }
+    
+    function updateSelectionUI() {
+        document.querySelectorAll('.main-part-btn').forEach(btn => {
+            const partNum = parseInt(btn.dataset.part);
+            if (selectedCanonParts.includes(partNum)) {
+                btn.classList.add('selected');
+            } else {
+                btn.classList.remove('selected');
+            }
+        });
+        
+        document.querySelectorAll('.spinoff-btn').forEach(btn => {
+            const spinOffId = btn.dataset.id;
+            if (selectedSpinOffs.includes(spinOffId)) {
+                btn.classList.add('selected');
+            } else {
+                btn.classList.remove('selected');
+            }
+        });
+        
+        document.querySelectorAll('.semicanon-btn').forEach(btn => {
+            const semiCanonId = btn.dataset.id;
+            if (selectedSemiCanon.includes(semiCanonId)) {
+                btn.classList.add('selected');
+            } else {
+                btn.classList.remove('selected');
+            }
+        });
+        
+        const allMainBtn = document.getElementById('allMainBtn');
+        if (selectedCanonParts.length === 7) {
+            allMainBtn.classList.add('selected');
+        } else {
+            allMainBtn.classList.remove('selected');
+        }
+        
+        const allOptionalBtn = document.getElementById('allOptionalBtn');
+        if (selectedSpinOffs.length === canonSpinOffs.length) {
+            allOptionalBtn.classList.add('selected');
+        } else {
+            allOptionalBtn.classList.remove('selected');
+        }
+        
+        const allSemiBtn = document.getElementById('allSemiCanonBtn');
+        if (selectedSemiCanon.length === semiCanonWorks.length) {
+            allSemiBtn.classList.add('selected');
+        } else {
+            allSemiBtn.classList.remove('selected');
+        }
+    }
+    
+    function buildSelectionUI() {
+        const mainContainer = document.getElementById('mainPartsSelection');
+        mainContainer.innerHTML = '';
+        
+        for (let i = 3; i <= 9; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'part-select-btn main-part-btn';
+            btn.textContent = `Part ${i}`;
+            btn.dataset.part = i;
+            btn.onclick = () => toggleCanonPart(i);
+            mainContainer.appendChild(btn);
+        }
+        
+        const spinOffContainer = document.getElementById('spinOffSelection');
+        spinOffContainer.innerHTML = '';
+        
+        canonSpinOffs.forEach(spin => {
+            const btn = document.createElement('button');
+            btn.className = 'part-select-btn spinoff-btn';
+            btn.textContent = spin.part;
+            btn.dataset.id = spin.id;
+            btn.onclick = () => toggleSpinOff(spin.id);
+            spinOffContainer.appendChild(btn);
+        });
+        
+        const semiCanonContainer = document.getElementById('semiCanonSelection');
+        semiCanonContainer.innerHTML = '';
+        
+        semiCanonWorks.forEach(semi => {
+            const btn = document.createElement('button');
+            btn.className = 'part-select-btn semicanon-btn';
+            btn.textContent = semi.part;
+            btn.dataset.id = semi.id;
+            btn.onclick = () => toggleSemiCanon(semi.id);
+            semiCanonContainer.appendChild(btn);
+        });
+    }
+    
+    function startQuizWithSelection() {
+        if (selectedCanonParts.length === 0 && selectedSpinOffs.length === 0 && selectedSemiCanon.length === 0) {
+            alert("Please select at least one part, spin-off, or semi-canon work to include!");
+            return;
+        }
+        
+        canonItems = [];
+        allMainParts.forEach(part => {
+            if (selectedCanonParts.includes(part.partNumber)) {
+                part.characters.forEach(char => {
+                    canonItems.push({
+                        character: char.character,
+                        stand: char.stand,
+                        part: part.part
+                    });
+                });
+            }
+        });
+        
+        spinOffItems = [];
+        canonSpinOffs.forEach(spinOff => {
+            if (selectedSpinOffs.includes(spinOff.id)) {
+                spinOff.characters.forEach(char => {
+                    spinOffItems.push({
+                        character: char.character,
+                        stand: char.stand,
+                        part: spinOff.part
+                    });
+                });
+            }
+        });
+        
+        semiCanonItems = [];
+        semiCanonWorks.forEach(semi => {
+            if (selectedSemiCanon.includes(semi.id)) {
+                semi.characters.forEach(char => {
+                    semiCanonItems.push({
+                        character: char.character,
+                        stand: char.stand,
+                        part: semi.part
+                    });
+                });
+            }
+        });
+        
+        canonGuessed = new Array(canonItems.length).fill(false);
+        spinOffGuessed = new Array(spinOffItems.length).fill(false);
+        semiCanonGuessed = new Array(semiCanonItems.length).fill(false);
+        
+        quizSubmitted = false;
+        timerStartTime = null;
+        timerRunning = false;
+        if (timerInterval) clearInterval(timerInterval);
+        document.getElementById('timerDisplay').textContent = "0:00";
+        document.getElementById('standInput').disabled = false;
+        document.getElementById('standInput').value = '';
+        
+        document.getElementById('selectionOverlay').style.display = 'none';
+        document.getElementById('quizHeader').style.display = 'block';
+        document.getElementById('quizMain').style.display = 'block';
+        
+        renderQuiz();
+        
+        setTimeout(() => document.getElementById('standInput').focus(), 100);
+    }
+    
+    function init() {
+        buildSelectionUI();
+        
+        document.getElementById('allMainBtn').addEventListener('click', selectAllCanonParts);
+        document.getElementById('allOptionalBtn').addEventListener('click', selectAllSpinOffs);
+        document.getElementById('allSemiCanonBtn').addEventListener('click', selectAllSemiCanon);
+        document.getElementById('confirmSelectionBtn').addEventListener('click', startQuizWithSelection);
+        
+        document.getElementById('standInput').addEventListener('input', onInputChange);
+        document.getElementById('submitBtn').addEventListener('click', onSubmit);
+        document.getElementById('retryBtn').addEventListener('click', resetQuiz);
+        document.getElementById('modalContinueBtn').addEventListener('click', onContinue);
+        document.getElementById('modalRetryBtn').addEventListener('click', () => resetQuiz());
+    }
+    
+    init();
+</script>
+</body>
+</html>
